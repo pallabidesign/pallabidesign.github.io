@@ -71,17 +71,17 @@ async function renderPdfFirstPage(slot, src, poster) {
   slot.addEventListener('mouseleave', () => { mediaEl.style.transform = 'scale(1)'; });
   slot.addEventListener('click', () => { window.open(src, '_blank', 'noopener'); });
 
-    const cardWrapper = slot.parentElement;
+      const cardWrapper = slot.parentElement;
   if (cardWrapper && !cardWrapper.dataset.springBound) {
     cardWrapper.dataset.springBound = '1';
     const allSlots = Array.from(document.querySelectorAll('[data-slot]'));
     const cardIndex = Math.max(0, allSlots.indexOf(slot));
-    const palette = ['#D4147F', '#12B8D8', '#F2E100'];
+    const palette = ['#FF1493', '#12B8D8', '#F2E100'];
     const cardColor = palette[cardIndex % palette.length];
 
     cardWrapper.style.border = '2px solid #2A2A2A';
     cardWrapper.style.boxShadow = `6px 6px 0 ${cardColor}`;
-    cardWrapper.style.transition = 'transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    cardWrapper.style.transition = 'transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease';
 
     cardWrapper.addEventListener('mouseenter', () => {
       cardWrapper.style.transform = 'translate(-6px, -6px)';

@@ -309,19 +309,35 @@ if (document.readyState === 'loading') {
     return origOpen.apply(this, arguments);
   };
 })();
-/* -------- Category Page Staggered Entrance & Spring Motion -------- */
+/* -------- Category Page Full Staggered Entrance, Scroll Reveal & Spring Motion -------- */
 (function() {
   function initCategoryPageMotion() {
     const path = window.location.pathname.toLowerCase();
     if (path.endsWith('/') || path.endsWith('index.html')) return;
 
-    const cards = document.querySelectorAll(
-      'a[href$=".pdf" i], [onclick*=".pdf" i], [data-pdf], div[style*="grid-template-columns"] > div, div[style*="grid-template-columns"] > a'
+    // 1. Animate the ROLE / TOOLS / YEAR metadata bar, section headings, and bottom BACK button
+    const metaAndHeaders = document.querySelectorAll(
+      'div[style*="border-top"] > div, h2, section > div, div[style*="padding"] > h2'
+    );
+    metaAndHeaders.forEach((el, idx) => {
+      if (el.closest('[style*="background:#0E0E0E"]') || el.closest('#pdf-view-only-modal')) return;
+      if (!el.classList.contains('cat-card-motion')) {
+        el.classList.add('cat-card-motion');
+        el.style.setProperty('--stagger', `${0.34 + Math.min(idx, 5) * 0.09}s`);
+      }
+    });
+
+    // 2. Animate every project card (including dynamically rendered PDF/media cards)
+    const allCards = document.querySelectorAll(
+      'a[href$=".pdf" i], [onclick*=".pdf" i], [data-pdf], div[style*="grid"] > div, div[style*="grid"] > a, div[style*="flex-wrap: wrap"] > div[style*="border"], div[style*="flex-wrap:wrap"] > div[style*="border"]'
     );
 
-    cards.forEach((card, index) => {
-      card.classList.add('cat-card-motion');
-      card.style.setProperty('--stagger', `${0.32 + index * 0.11}s`);
+    allCards.forEach((card, index) => {
+      if (card.closest('[style*="background:#0E0E0E"]') || card.closest('#pdf-view-only-modal')) return;
+      if (!card.classList.contains('cat-card-motion')) {
+        card.classList.add('cat-card-motion');
+        card.style.setProperty('--stagger', `${0.45 + (index % 6) * 0.11}s`);
+      }
     });
   }
 
@@ -330,6 +346,7 @@ if (document.readyState === 'loading') {
   } else {
     initCategoryPageMotion();
   }
-  setTimeout(initCategoryPageMotion, 350);
+  setTimeout(initCategoryPageMotion, 250);
+  setTimeout(initCategoryPageMotion, 800);
+  setTimeout(initCategoryPageMotion, 1500);
 })();
-

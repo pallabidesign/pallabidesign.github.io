@@ -355,11 +355,28 @@ if (document.readyState === 'loading') {
       }
     });
 
-    // 2. Every project card (both filled and placeholder slots)
+        // 2. Every project card (both filled and placeholder slots)
     document.querySelectorAll('[data-slot]').forEach((slot) => {
       const card = slot.closest('[style*="box-shadow"]') || slot.parentElement;
-      if (card) targets.add(card);
+      if (card) {
+        targets.add(card);
+        if (!card.dataset.springBound) {
+          card.dataset.springBound = '1';
+          const restShadow = card.style.boxShadow || '8px 8px 0 #D4147F';
+          const hoverShadow = restShadow.replace(/\b\d+px\s+\d+px/, '14px 14px');
+          card.style.transition = 'transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s cubic-bezier(0.34, 1.56, 0.64, 1)';
+          card.addEventListener('mouseenter', () => {
+            card.style.transform = 'translate(-6px, -6px)';
+            card.style.boxShadow = hoverShadow;
+          });
+          card.addEventListener('mouseleave', () => {
+            card.style.transform = 'translate(0, 0)';
+            card.style.boxShadow = restShadow;
+          });
+        }
+      }
     });
+
 
     // 3. Bottom BACK TO PORTFOLIO button
     document.querySelectorAll('a[href="index.html#work"]').forEach((btn) => {

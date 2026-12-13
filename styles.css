@@ -304,5 +304,10 @@ a[href="index.html#work"][style*="#F2E100"]:hover {
 div[style*="linear-gradient"] > span {
   display: none !important;
 }
+/* Add generous top space between the pink ribbon and LET'S CONNECT */
+#contact {
+  padding-top: 130px !important;
+  scroll-margin-top: -45px;
+}
 
 

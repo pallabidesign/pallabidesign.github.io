@@ -38,3 +38,34 @@ img{max-width:100%}
  [style*="repeat(4,1fr)"]{grid-template-columns:repeat(2,1fr)!important}
  #contact{flex-direction:column;align-items:flex-start!important}
 }
+@keyframes ribbon-left {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@keyframes ribbon-right {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+.ribbon-track-left {
+  display: flex;
+  width: max-content;
+  gap: 28px;
+  animation: ribbon-left 18s linear infinite;
+}
+.ribbon-track-right {
+  display: flex;
+  width: max-content;
+  gap: 28px;
+  animation: ribbon-right 18s linear infinite;
+}
+.jump-btn {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.jump-btn:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 8px 8px 0 var(--shadow-col, #12B8D8) !important;
+}
+.jump-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0 var(--shadow-col, #12B8D8) !important;
+}

@@ -301,7 +301,8 @@ a[href="index.html#work"][style*="#F2E100"]:hover {
   color: #FFFFFF !important;
 }
 /* Hide the category ribbon across all category pages for a cleaner header */
-div[style*="linear-gradient"] > span[style*="rotate("] {
+div[style*="linear-gradient"] > span {
   display: none !important;
 }
+
 

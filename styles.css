@@ -310,3 +310,23 @@ div[style*="linear-gradient"] > span {
   padding-bottom: 0px !important;
   scroll-margin-top: 0px;
 }
+/* Keep every #work card and its image strictly inside its grid column */
+#work * {
+  box-sizing: border-box;
+}
+
+#work .jump-btn {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+#work .jump-btn img,
+#work .jump-btn video {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  object-fit: cover !important;
+  display: block !important;
+}

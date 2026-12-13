@@ -190,23 +190,27 @@ if (document.readyState === 'loading') {
   initActiveNav();
 }
 /* -------- View-Only PDF Lightbox & Poppins "View" Badge -------- */
+/* -------- View-Only PDF Lightbox & Poppins "View" Badge -------- */
 function initViewOnlyPdfs() {
-  // 1. Replace "VIEW PDF →" badge text with "View" in Poppins font
-  document.querySelectorAll('span, div, a, button').forEach((el) => {
-    if (el.children.length === 0 && el.textContent.trim().toUpperCase().includes('VIEW PDF')) {
-      el.textContent = 'View';
-      el.style.fontFamily = "'Poppins', sans-serif";
-      el.style.fontWeight = '600';
-      el.style.letterSpacing = '0.02em';
-      el.style.textTransform = 'none';
-    }
-  });
+  const updateBadges = () => {
+    document.querySelectorAll('span, div, a, button').forEach((el) => {
+      if (el.children.length === 0 && el.textContent.trim().toUpperCase().includes('VIEW PDF')) {
+        el.textContent = 'View';
+        el.style.fontFamily = "'Poppins', sans-serif";
+        el.style.fontWeight = '600';
+        el.style.letterSpacing = '0.02em';
+        el.style.textTransform = 'none';
+      }
+    });
+  };
 
-  // 2. Intercept all PDF card links to open in a protected View-Only Modal (no download/print toolbar)
+  updateBadges();
+  setTimeout(updateBadges, 400);
+  setTimeout(updateBadges, 1200);
+
   const pdfLinks = document.querySelectorAll('a[href$=".pdf" i]');
   if (!pdfLinks.length) return;
 
-  // Create View-Only Lightbox Modal once
   let modal = document.getElementById('pdf-view-only-modal');
   if (!modal) {
     modal = document.createElement('div');
@@ -236,7 +240,7 @@ function initViewOnlyPdfs() {
     });
   }
 
-  const loadPdfJs = () => new Promise((resolve) => {
+  const getPdfLib = () => new Promise((resolve) => {
     if (window.pdfjsLib) return resolve(window.pdfjsLib);
     const s = document.createElement('script');
     s.src = 'https://cloudflare.com';
@@ -261,7 +265,7 @@ function initViewOnlyPdfs() {
       document.body.style.overflow = 'hidden';
 
       try {
-        const pdfjs = await loadPdfJs();
+        const pdfjs = await getPdfLib();
         const pdf = await pdfjs.getDocument(pdfUrl).promise;
         pagesContainer.innerHTML = '';
 
@@ -287,3 +291,4 @@ if (document.readyState === 'loading') {
 } else {
   initViewOnlyPdfs();
 }
+

@@ -190,3 +190,18 @@ html {
 a {
   transition: color 0.25s ease, opacity 0.25s ease;
 }
+/* Interactive Hover & Staggered Animation for THE ARTIST Category Badges */
+#about a {
+  display: inline-block;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.28s ease,
+    color 0.28s ease,
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+#about a:hover {
+  transform: translateY(-4px);
+  background-color: #161616 !important;
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.12);
+}

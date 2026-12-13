@@ -299,6 +299,30 @@ div[style*="linear-gradient"] > a[href="index.html#work"]:hover {
   color: #FFFFFF !important;
   opacity: 1 !important;
 }
+/* Match bottom BACK TO PORTFOLIO button on UI/UX, Illustration, 3D, Motion & Trademark to Graphic Design */
+a[href="index.html#work"][style*="Permanent Marker"] {
+  display: inline-block !important;
+  background: #050505 !important;
+  color: #FFFFFF !important;
+  border: 2px solid #FFFFFF !important;
+  padding: 14px 28px !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+  text-decoration: none !important;
+  box-shadow: 5px 5px 0 var(--accent, #D4147F) !important;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+a[href="index.html#work"][style*="Permanent Marker"]:hover {
+  transform: translate(-4px, -4px) !important;
+  box-shadow: 9px 9px 0 var(--accent, #D4147F) !important;
+  color: #FFFFFF !important;
+  opacity: 1 !important;
+}
+
 /* Hide the category ribbon across all category pages for a cleaner header */
 div[style*="linear-gradient"] > span {
   display: none !important;

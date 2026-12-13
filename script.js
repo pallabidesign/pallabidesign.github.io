@@ -71,21 +71,23 @@ async function renderPdfFirstPage(slot, src, poster) {
   slot.addEventListener('mouseleave', () => { mediaEl.style.transform = 'scale(1)'; });
   slot.addEventListener('click', () => { window.open(src, '_blank', 'noopener'); });
 
-     const cardWrapper = slot.closest('a, [style*="border"]') || slot.parentElement;
-  if (cardWrapper && !cardWrapper.dataset.springBound) {
-    cardWrapper.dataset.springBound = '1';
-    cardWrapper.style.border = '2px solid #2A2A2A';
-    cardWrapper.style.boxShadow = 'none';
-    cardWrapper.style.transition = 'transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s cubic-bezier(0.34, 1.56, 0.64, 1)';
-    cardWrapper.addEventListener('mouseenter', () => {
-      cardWrapper.style.transform = 'translate(-6px, -6px)';
-      cardWrapper.style.boxShadow = '10px 10px 0 #D4147F';
+     const outerCard = slot.closest('[style*="box-shadow"]') || slot.parentElement;
+  if (outerCard && !outerCard.dataset.springBound) {
+    outerCard.dataset.springBound = '1';
+    const restShadow = outerCard.style.boxShadow || '8px 8px 0 #D4147F';
+    const hoverShadow = restShadow.replace(/\b\d+px\s+\d+px/, '14px 14px');
+
+    outerCard.style.transition = 'transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    outerCard.addEventListener('mouseenter', () => {
+      outerCard.style.transform = 'translate(-6px, -6px)';
+      outerCard.style.boxShadow = hoverShadow;
     });
-    cardWrapper.addEventListener('mouseleave', () => {
-      cardWrapper.style.transform = 'translate(0, 0)';
-      cardWrapper.style.boxShadow = 'none';
+    outerCard.addEventListener('mouseleave', () => {
+      outerCard.style.transform = 'translate(0, 0)';
+      outerCard.style.boxShadow = restShadow;
     });
   }
+
 
   if (!poster) {
     try {

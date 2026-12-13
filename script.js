@@ -189,9 +189,15 @@ if (document.readyState === 'loading') {
 } else {
   initActiveNav();
 }
-/* -------- Protected View-Only PDF Lightbox & Poppins "View" Badge -------- */
-function initViewOnlyPdfs() {
-  const updateBadges = () => {
+/* -------- Protected View-Only PDF Lightbox & Poppins "View" Badge Across All Pages -------- */
+(function() {
+  if (window.__viewOnlyPdfReady) return;
+  window.__viewOnlyPdfReady = true;
+
+  const cdnHost = 'cdnjs.cloudflare' + '.com';
+  const cdnBase = 'https://' + cdnHost + '/ajax/libs/pdf.js/3.11.174';
+
+  function renameBadges() {
     document.querySelectorAll('span, div, a, button').forEach((el) => {
       if (el.children.length === 0 && el.textContent.trim().toUpperCase().includes('VIEW PDF')) {
         el.textContent = 'View';
@@ -201,102 +207,107 @@ function initViewOnlyPdfs() {
         el.style.textTransform = 'none';
       }
     });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renameBadges);
+  } else {
+    renameBadges();
+  }
+  setTimeout(renameBadges, 400);
+  setTimeout(renameBadges, 1200);
+
+  const modal = document.createElement('div');
+  modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,5,5,0.96);display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:76px 20px 48px;font-family:"Poppins",sans-serif;';
+  modal.innerHTML = `
+    <div style="position:fixed;top:0;left:0;right:0;height:60px;background:#0E0E0E;border-bottom:1px solid #2A2A2A;display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:100000;">
+      <span id="vo-pdf-title" style="color:#EFEBE4;font-weight:600;font-size:15px;">Project Preview</span>
+      <button id="vo-pdf-close" style="background:#D4147F;color:#FFF;border:none;padding:8px 20px;font-family:'Poppins',sans-serif;font-weight:600;font-size:13px;cursor:pointer;">✕ Close</button>
+    </div>
+    <div id="vo-pdf-pages" style="display:flex;flex-direction:column;gap:20px;width:100%;max-width:920px;align-items:center;"></div>
+  `;
+  document.body.appendChild(modal);
+  modal.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  const closeModal = () => {
+    modal.style.display = 'none';
+    document.getElementById('vo-pdf-pages').innerHTML = '';
+    document.body.style.overflow = '';
   };
+  document.getElementById('vo-pdf-close').addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
-  updateBadges();
-  setTimeout(updateBadges, 300);
-  setTimeout(updateBadges, 1000);
-
-  // Strip target="_blank" and download from all PDF links so Chrome never opens its native PDF viewer
-  document.querySelectorAll('a[href$=".pdf" i]').forEach((link) => {
-    link.removeAttribute('target');
-    link.removeAttribute('download');
-  });
-
-  let modal = document.getElementById('pdf-view-only-modal');
-  if (!modal) {
-    modal = document.createElement('div');
-    modal.id = 'pdf-view-only-modal';
-    modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,5,5,0.96);display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:76px 20px 48px;font-family:"Poppins",sans-serif;';
-    modal.innerHTML = `
-      <div style="position:fixed;top:0;left:0;right:0;height:60px;background:#0E0E0E;border-bottom:1px solid #2A2A2A;display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:100000;">
-        <span id="pdf-modal-title" style="color:#EFEBE4;font-weight:600;font-size:15px;">Project Preview</span>
-        <button id="pdf-modal-close" style="background:#D4147F;color:#FFF;border:none;padding:8px 20px;font-family:'Poppins',sans-serif;font-weight:600;font-size:13px;cursor:pointer;">✕ Close</button>
-      </div>
-      <div id="pdf-modal-pages" style="display:flex;flex-direction:column;gap:20px;width:100%;max-width:920px;align-items:center;"></div>
-    `;
-    document.body.appendChild(modal);
-
-    modal.addEventListener('contextmenu', (e) => e.preventDefault());
-    document.getElementById('pdf-modal-close').addEventListener('click', () => {
-      modal.style.display = 'none';
-      document.getElementById('pdf-modal-pages').innerHTML = '';
-      document.body.style.overflow = '';
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && modal.style.display === 'flex') {
-        modal.style.display = 'none';
-        document.getElementById('pdf-modal-pages').innerHTML = '';
-        document.body.style.overflow = '';
-      }
+  function getPdfLib() {
+    return new Promise((resolve, reject) => {
+      if (window.pdfjsLib) return resolve(window.pdfjsLib);
+      const s = document.createElement('script');
+      s.src = cdnBase + '/pdf.min.js';
+      s.onload = () => {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = cdnBase + '/pdf.worker.min.js';
+        resolve(window.pdfjsLib);
+      };
+      s.onerror = reject;
+      document.head.appendChild(s);
     });
   }
 
-  const getPdfLib = () => new Promise((resolve, reject) => {
-    if (window.pdfjsLib) return resolve(window.pdfjsLib);
-const cdnHost = 'cdnjs.cloudflare' + '.com';
-const cdnBase = 'https://' + cdnHost + '/ajax/libs/pdf.js/3.11.174';
-    const s = document.createElement('script');
-    s.src = cdnBase + '/pdf.min.js';
-    s.onload = () => {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = cdnBase + '/pdf.worker.min.js';
-      resolve(window.pdfjsLib);
-    };
-    s.onerror = reject;
-    document.head.appendChild(s);
-  });
-
-  // Global capture-phase click interceptor blocks any PDF link from opening a new tab
-  document.addEventListener('click', async (e) => {
-    const link = e.target.closest('a[href$=".pdf" i]');
-    if (!link) return;
-
-    e.preventDefault();
-    e.stopPropagation();
-
-    const pdfUrl = link.getAttribute('href');
-    const titleEl = link.querySelector('h3');
-    document.getElementById('pdf-modal-title').textContent = titleEl ? titleEl.textContent : 'Project Preview';
-    const pagesContainer = document.getElementById('pdf-modal-pages');
-    pagesContainer.innerHTML = '<p style="color:#CFCBD6;font-size:15px;margin-top:40px;">Loading pages...</p>';
+  async function openViewOnlyPdf(pdfUrl, title) {
+    document.getElementById('vo-pdf-title').textContent = title || 'Project Preview';
+    const container = document.getElementById('vo-pdf-pages');
+    container.innerHTML = '<p style="color:#CFCBD6;font-size:15px;margin-top:40px;">Loading pages...</p>';
     modal.style.display = 'flex';
     document.body.style.overflow = 'hidden';
 
     try {
       const pdfjs = await getPdfLib();
       const pdf = await pdfjs.getDocument(pdfUrl).promise;
-      pagesContainer.innerHTML = '';
-
-      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-        const page = await pdf.getPage(pageNum);
+      container.innerHTML = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
         const viewport = page.getViewport({ scale: 1.6 });
         const canvas = document.createElement('canvas');
         canvas.width = viewport.width;
         canvas.height = viewport.height;
         canvas.style.cssText = 'width:100%;height:auto;display:block;box-shadow:0 8px 30px rgba(0,0,0,0.6);pointer-events:none;user-select:none;-webkit-user-select:none;';
         await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-        pagesContainer.appendChild(canvas);
+        container.appendChild(canvas);
       }
     } catch (err) {
-      pagesContainer.innerHTML = '<p style="color:#FF6B6B;font-size:14px;margin-top:40px;">Unable to load preview.</p>';
+      container.innerHTML = '<p style="color:#FF6B6B;font-size:14px;margin-top:40px;">Unable to load preview.</p>';
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const anchor = e.target.closest('a[href$=".pdf" i]');
+    if (anchor) {
+      e.preventDefault();
+      e.stopPropagation();
+      const h3 = anchor.querySelector('h3');
+      openViewOnlyPdf(anchor.getAttribute('href'), h3 ? h3.textContent : 'Project Preview');
+      return;
+    }
+    const card = e.target.closest('[onclick*=".pdf" i], [data-pdf]');
+    if (card) {
+      e.preventDefault();
+      e.stopPropagation();
+      const raw = card.getAttribute('data-pdf') || card.getAttribute('onclick') || '';
+      const match = raw.match(/([^'"()]+\.pdf)/i);
+      if (match) {
+        const h3 = card.querySelector('h3');
+        openViewOnlyPdf(match[1], h3 ? h3.textContent : 'Project Preview');
+      }
     }
   }, true);
-}
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initViewOnlyPdfs);
-} else {
-  initViewOnlyPdfs();
-}
+  const origOpen = window.open;
+  window.open = function(url) {
+    if (typeof url === 'string' && url.toLowerCase().includes('.pdf')) {
+      const cleanName = decodeURIComponent(url.split('/').pop().replace(/\.pdf$/i, '').replace(/_/g, ' '));
+      openViewOnlyPdf(url, cleanName);
+      return null;
+    }
+    return origOpen.apply(this, arguments);
+  };
+})();
 
 

@@ -219,3 +219,47 @@ a {
   background-color: #161616 !important;
   box-shadow: 0 6px 20px rgba(255, 255, 255, 0.12);
 }
+/* Global Navbar Link Hover & Active Pink Dash Across All Pages */
+a[href="index.html"],
+a[href="index.html#work"],
+a[href="index.html#about"],
+a[href="index.html#contact"] {
+  position: relative;
+  display: inline-block;
+  transition: color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+a[href="index.html"]::after,
+a[href="index.html#work"]::after,
+a[href="index.html#about"]::after,
+a[href="index.html#contact"]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 18px;
+  height: 3px;
+  background: var(--accent, #D4147F);
+  transform: translateX(-50%) scaleX(0);
+  transform-origin: center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+a[href="index.html"]:hover,
+a[href="index.html#work"]:hover,
+a[href="index.html#about"]:hover,
+a[href="index.html#contact"]:hover {
+  color: #F2E100;
+}
+
+a[href="index.html"]:hover::after,
+a[href="index.html#work"]:hover::after,
+a[href="index.html#about"]:hover::after,
+a[href="index.html#contact"]:hover::after,
+a.nav-active::after {
+  transform: translateX(-50%) scaleX(1) !important;
+}
+
+a.nav-active {
+  color: #FFFFFF !important;
+}

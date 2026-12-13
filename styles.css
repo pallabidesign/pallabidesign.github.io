@@ -238,8 +238,9 @@ a[href="index.html#contact"]::after {
   position: absolute;
   left: 50%;
     bottom: -14px;
-  width: 84px;
-  height: 15px;
+  width: 84px !important;
+
+  height: 9px;
   border-radius: 5px;
   background: #FF1493;
   box-shadow: 0 0 16px #FF1493, 0 0 6px #FF69B4;

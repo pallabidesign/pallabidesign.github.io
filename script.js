@@ -74,25 +74,18 @@ async function renderPdfFirstPage(slot, src, poster) {
      const cardWrapper = slot.closest('a, [style*="border"]') || slot.parentElement;
   if (cardWrapper && !cardWrapper.dataset.springBound) {
     cardWrapper.dataset.springBound = '1';
-    const allSlots = Array.from(document.querySelectorAll('[data-slot]'));
-    const cardIndex = Math.max(0, allSlots.indexOf(slot));
-    const palette = ['#FF1493', '#12B8D8', '#F2E100'];
-    const cardColor = palette[cardIndex % palette.length];
-
-    cardWrapper.style.setProperty('border', '2px solid #2A2A2A', 'important');
-    cardWrapper.style.setProperty('box-shadow', `6px 6px 0 ${cardColor}`, 'important');
-    cardWrapper.style.setProperty('transition', 'transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s cubic-bezier(0.34, 1.56, 0.64, 1)', 'important');
-
+    cardWrapper.style.border = '2px solid #2A2A2A';
+    cardWrapper.style.boxShadow = 'none';
+    cardWrapper.style.transition = 'transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s cubic-bezier(0.34, 1.56, 0.64, 1)';
     cardWrapper.addEventListener('mouseenter', () => {
-      cardWrapper.style.setProperty('transform', 'translate(-6px, -6px)', 'important');
-      cardWrapper.style.setProperty('box-shadow', `12px 12px 0 ${cardColor}`, 'important');
+      cardWrapper.style.transform = 'translate(-6px, -6px)';
+      cardWrapper.style.boxShadow = '10px 10px 0 #D4147F';
     });
     cardWrapper.addEventListener('mouseleave', () => {
-      cardWrapper.style.setProperty('transform', 'translate(0, 0)', 'important');
-      cardWrapper.style.setProperty('box-shadow', `6px 6px 0 ${cardColor}`, 'important');
+      cardWrapper.style.transform = 'translate(0, 0)';
+      cardWrapper.style.boxShadow = 'none';
     });
   }
-
 
   if (!poster) {
     try {
@@ -332,74 +325,3 @@ if (document.readyState === 'loading') {
     return origOpen.apply(this, arguments);
   };
 })();
-/* -------- Category Pages: Two-Way Scroll Fade-In / Fade-Out Across Every Section -------- */
-(function() {
-  if (window.__catScrollSystemReady) return;
-  window.__catScrollSystemReady = true;
-
-  function initCategorySectionsReveal() {
-    if (document.getElementById('top')) return;
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-        } else {
-          entry.target.classList.remove('is-visible');
-        }
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px -35px 0px' });
-
-    const bodyChildren = Array.from(document.body.children).filter(
-      (el) => !['SCRIPT', 'STYLE'].includes(el.tagName) && el.id !== 'pdf-view-only-modal' && !el.classList.contains('tw')
-    );
-    const rootContainer = bodyChildren.length === 1 ? bodyChildren[0] : document.body;
-
-    const sections = Array.from(rootContainer.children).filter((el) => {
-      if (['SCRIPT', 'STYLE', 'FOOTER'].includes(el.tagName)) return false;
-      const style = el.getAttribute('style') || '';
-      if (style.includes('background:#0E0E0E') || style.includes('linear-gradient')) return false;
-      return true;
-    });
-
-    sections.forEach((section) => {
-      const flexRow = section.querySelector('div[style*="display:flex"], div[style*="display: flex"]');
-      const gridRow = section.querySelector('div[style*="grid"]');
-
-      if (gridRow && gridRow.children.length > 0) {
-        const heading = section.querySelector('h2');
-        if (heading && !heading.classList.contains('cat-reveal')) {
-          heading.classList.add('cat-reveal');
-          observer.observe(heading);
-        }
-        Array.from(gridRow.children).forEach((card, idx) => {
-          if (!card.classList.contains('cat-reveal')) {
-            card.classList.add('cat-reveal');
-            card.style.transitionDelay = `${(idx % 3) * 95}ms`;
-            observer.observe(card);
-          }
-        });
-      } else if (flexRow && flexRow.children.length > 1) {
-        Array.from(flexRow.children).forEach((col, idx) => {
-          if (!col.classList.contains('cat-reveal')) {
-            col.classList.add('cat-reveal');
-            col.style.transitionDelay = `${idx * 90}ms`;
-            observer.observe(col);
-          }
-        });
-      } else if (!section.classList.contains('cat-reveal')) {
-        section.classList.add('cat-reveal');
-        observer.observe(section);
-      }
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initCategorySectionsReveal);
-  } else {
-    initCategorySectionsReveal();
-  }
-  setTimeout(initCategorySectionsReveal, 300);
-  setTimeout(initCategorySectionsReveal, 900);
-})();
-

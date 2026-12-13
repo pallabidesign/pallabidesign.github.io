@@ -327,7 +327,7 @@ if (document.readyState === 'loading') {
     return origOpen.apply(this, arguments);
   };
 })();
-/* -------- All Topic Pages: Exact Landing-Page Two-Way Scroll Reveal (.reveal-up) -------- */
+/* -------- All Topic Pages: Initial Cascade Entrance + Two-Way Scroll Fade-In / Fade-Out -------- */
 (function() {
   if (window.__topicScrollFadeReady) return;
   window.__topicScrollFadeReady = true;
@@ -335,26 +335,16 @@ if (document.readyState === 'loading') {
   function initTopicPageScrollFade() {
     if (document.getElementById('top')) return;
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-        } else {
-          entry.target.classList.remove('is-visible');
-        }
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-
     const targets = new Set();
 
-    // 1. Metadata items (ROLE, TOOLS, YEAR, CLIENT — each has a pink border-left)
+    // 1. Metadata items (ROLE, TOOLS, YEAR, CLIENT)
     document.querySelectorAll('[style*="border-left"]').forEach((el) => {
       if (!el.closest('[style*="linear-gradient"]') && !el.closest('[style*="background:#0E0E0E"]')) {
         targets.add(el);
       }
     });
 
-    // 2. THE BRIEF, THE PROCESS, THE WORK & any other section headings/blocks
+    // 2. THE BRIEF, THE PROCESS, THE WORK & section headings
     document.querySelectorAll('h2, h3').forEach((heading) => {
       if (heading.closest('[style*="linear-gradient"]') || heading.closest('[style*="box-shadow"]')) return;
       const block = heading.parentElement;
@@ -378,11 +368,25 @@ if (document.readyState === 'loading') {
       }
     });
 
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        } else {
+          entry.target.style.transitionDelay = '0ms';
+          entry.target.classList.remove('is-visible');
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
     Array.from(targets).forEach((el, idx) => {
       if (!el.classList.contains('reveal-up')) {
         el.classList.add('reveal-up');
-        el.style.transitionDelay = `${(idx % 4) * 85}ms`;
-        observer.observe(el);
+        // Stagger initial above-the-fold items sequentially after the hero (380ms onward)
+        el.style.transitionDelay = `${360 + Math.min(idx, 8) * 95}ms`;
+        requestAnimationFrame(() => {
+          observer.observe(el);
+        });
       }
     });
   }
@@ -392,6 +396,7 @@ if (document.readyState === 'loading') {
   } else {
     initTopicPageScrollFade();
   }
-  setTimeout(initTopicPageScrollFade, 300);
-  setTimeout(initTopicPageScrollFade, 900);
+  setTimeout(initTopicPageScrollFade, 350);
+  setTimeout(initTopicPageScrollFade, 950);
 })();
+

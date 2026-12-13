@@ -71,7 +71,7 @@ async function renderPdfFirstPage(slot, src, poster) {
   slot.addEventListener('mouseleave', () => { mediaEl.style.transform = 'scale(1)'; });
   slot.addEventListener('click', () => { window.open(src, '_blank', 'noopener'); });
 
-      const cardWrapper = slot.parentElement;
+     const cardWrapper = slot.closest('a, [style*="border"]') || slot.parentElement;
   if (cardWrapper && !cardWrapper.dataset.springBound) {
     cardWrapper.dataset.springBound = '1';
     const allSlots = Array.from(document.querySelectorAll('[data-slot]'));
@@ -79,19 +79,20 @@ async function renderPdfFirstPage(slot, src, poster) {
     const palette = ['#FF1493', '#12B8D8', '#F2E100'];
     const cardColor = palette[cardIndex % palette.length];
 
-    cardWrapper.style.border = '2px solid #2A2A2A';
-    cardWrapper.style.boxShadow = `6px 6px 0 ${cardColor}`;
-    cardWrapper.style.transition = 'transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease';
+    cardWrapper.style.setProperty('border', '2px solid #2A2A2A', 'important');
+    cardWrapper.style.setProperty('box-shadow', `6px 6px 0 ${cardColor}`, 'important');
+    cardWrapper.style.setProperty('transition', 'transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s cubic-bezier(0.34, 1.56, 0.64, 1)', 'important');
 
     cardWrapper.addEventListener('mouseenter', () => {
-      cardWrapper.style.transform = 'translate(-6px, -6px)';
-      cardWrapper.style.boxShadow = `12px 12px 0 ${cardColor}`;
+      cardWrapper.style.setProperty('transform', 'translate(-6px, -6px)', 'important');
+      cardWrapper.style.setProperty('box-shadow', `12px 12px 0 ${cardColor}`, 'important');
     });
     cardWrapper.addEventListener('mouseleave', () => {
-      cardWrapper.style.transform = 'translate(0, 0)';
-      cardWrapper.style.boxShadow = `6px 6px 0 ${cardColor}`;
+      cardWrapper.style.setProperty('transform', 'translate(0, 0)', 'important');
+      cardWrapper.style.setProperty('box-shadow', `6px 6px 0 ${cardColor}`, 'important');
     });
   }
+
 
   if (!poster) {
     try {

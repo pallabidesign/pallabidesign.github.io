@@ -46,7 +46,6 @@ function getPdfJs() {
   });
   return pdfLibPromise;
 }
-
 async function renderPdfFirstPage(slot, src, poster) {
   slot.innerHTML = '';
   slot.style.position = 'relative';
@@ -64,13 +63,27 @@ async function renderPdfFirstPage(slot, src, poster) {
   slot.appendChild(mediaEl);
 
   const btn = document.createElement('span');
-  btn.textContent = 'VIEW PDF →';
-  btn.style.cssText = 'position:absolute;bottom:14px;right:14px;background:var(--accent,#D4147F);color:#fff;font-weight:700;font-size:13px;padding:8px 16px;letter-spacing:.04em;box-shadow:3px 3px 0 #111;pointer-events:none;z-index:2;';
+  btn.textContent = 'View';
+  btn.style.cssText = "position:absolute;bottom:14px;right:14px;background:var(--accent,#D4147F);color:#fff;font-family:'Poppins',sans-serif;font-weight:600;font-size:13px;padding:8px 16px;letter-spacing:.02em;box-shadow:3px 3px 0 #111;pointer-events:none;z-index:2;";
   slot.appendChild(btn);
 
   slot.addEventListener('mouseenter', () => { mediaEl.style.transform = 'scale(1.03)'; });
   slot.addEventListener('mouseleave', () => { mediaEl.style.transform = 'scale(1)'; });
   slot.addEventListener('click', () => { window.open(src, '_blank', 'noopener'); });
+
+  const cardWrapper = slot.parentElement;
+  if (cardWrapper && !cardWrapper.dataset.springBound) {
+    cardWrapper.dataset.springBound = '1';
+    cardWrapper.style.transition = 'transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    cardWrapper.addEventListener('mouseenter', () => {
+      cardWrapper.style.transform = 'translate(-6px, -6px)';
+      cardWrapper.style.boxShadow = '10px 10px 0 var(--accent, #D4147F)';
+    });
+    cardWrapper.addEventListener('mouseleave', () => {
+      cardWrapper.style.transform = 'translate(0, 0)';
+      cardWrapper.style.boxShadow = '';
+    });
+  }
 
   if (!poster) {
     try {
@@ -86,6 +99,7 @@ async function renderPdfFirstPage(slot, src, poster) {
     }
   }
 }
+
 
 function fillSlots(){
   document.querySelectorAll('[data-slot]').forEach(slot => {

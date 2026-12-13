@@ -300,4 +300,8 @@ a[href="index.html#work"][style*="#F2E100"]:hover {
   box-shadow: 8px 8px 0 var(--accent, #D4147F) !important;
   color: #FFFFFF !important;
 }
+/* Hide the category ribbon across all category pages for a cleaner header */
+div[style*="linear-gradient"] > span[style*="rotate("] {
+  display: none !important;
+}
 

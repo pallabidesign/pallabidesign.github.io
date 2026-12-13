@@ -270,4 +270,9 @@ a.nav-active {
 #about {
   scroll-margin-top: -50px;
 }
+/* Add generous top spacing and hide the teal ribbon when clicking WORK */
+#work {
+  padding-top: 130px !important;
+  scroll-margin-top: -55px;
+}
 

@@ -330,3 +330,43 @@ div[style*="linear-gradient"] > span {
   object-fit: cover !important;
   display: block !important;
 }
+/* -------- All Category Pages: Hero Cascade & Two-Way Scroll Fade-In / Fade-Out -------- */
+@keyframes topicHeroFade {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+body:not(:has(#top)) div[style*="linear-gradient"] > a[href="index.html#work"] {
+  opacity: 0;
+  animation: topicHeroFade 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+}
+
+body:not(:has(#top)) div[style*="linear-gradient"] > h1 {
+  opacity: 0;
+  animation: topicHeroFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+}
+
+body:not(:has(#top)) div[style*="linear-gradient"] > p {
+  opacity: 0;
+  animation: topicHeroFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+}
+
+.topic-scroll-fade {
+  opacity: 0;
+  translate: 0 28px;
+  transition:
+    opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+    translate 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, translate;
+}
+
+.topic-scroll-fade.in-view {
+  opacity: 1;
+  translate: 0 0;
+}

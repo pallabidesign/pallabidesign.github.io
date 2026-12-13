@@ -275,4 +275,29 @@ a.nav-active {
   padding-top: 130px !important;
   scroll-margin-top: -55px;
 }
+/* Make Top BACK TO PORTFOLIO Match Bottom Box Button Across All Category Pages */
+div[style*="linear-gradient"] > a[href="index.html#work"],
+section > a[href="index.html#work"],
+a[href="index.html#work"][style*="#F2E100"] {
+  display: inline-block !important;
+  background: #050505 !important;
+  color: #FFFFFF !important;
+  border: 2px solid #FFFFFF !important;
+  padding: 14px 28px !important;
+  font-family: 'Poppins', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  letter-spacing: 0.04em !important;
+  text-decoration: none !important;
+  box-shadow: 5px 5px 0 var(--accent, #D4147F) !important;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+div[style*="linear-gradient"] > a[href="index.html#work"]:hover,
+section > a[href="index.html#work"]:hover,
+a[href="index.html#work"][style*="#F2E100"]:hover {
+  transform: translate(-3px, -3px) !important;
+  box-shadow: 8px 8px 0 var(--accent, #D4147F) !important;
+  color: #FFFFFF !important;
+}
 

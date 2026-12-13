@@ -366,3 +366,10 @@ body:not(:has(#top)) div[style*="linear-gradient"] > p {
   opacity: 1;
   translate: 0 0;
 }
+/* Clean up any stray colored left border on category project cards */
+[data-slot],
+[data-slot] > *,
+a[href$=".pdf" i],
+div[style*="grid"] > div {
+  border-left-color: #2A2A2A !important;
+}

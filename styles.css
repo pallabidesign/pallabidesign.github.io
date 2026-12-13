@@ -347,20 +347,18 @@ div[style*="linear-gradient(180deg,#36579A"] > p {
   opacity: 1;
   transform: translateY(0);
 }
-div[style*="grid"] > div.cat-card-spring,
-div[style*="grid"] > a.cat-card-spring,
+div[style*="grid"] > .cat-card-spring,
+div[style*="flex-wrap"] > .cat-card-spring,
 a[href$=".pdf" i].cat-card-spring {
   transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
 
-div[style*="grid"] > div.cat-card-spring.is-in-view:hover,
-div[style*="grid"] > a.cat-card-spring.is-in-view:hover,
+div[style*="grid"] > .cat-card-spring.is-in-view:hover,
+div[style*="flex-wrap"] > .cat-card-spring.is-in-view:hover,
 a[href$=".pdf" i].cat-card-spring.is-in-view:hover {
   transform: translate(-6px, -6px) !important;
   box-shadow: 10px 10px 0 var(--accent, #D4147F) !important;
 }
-
-
 
 
 

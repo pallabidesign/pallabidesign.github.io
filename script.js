@@ -309,5 +309,27 @@ if (document.readyState === 'loading') {
     return origOpen.apply(this, arguments);
   };
 })();
+/* -------- Category Page Staggered Entrance & Spring Motion -------- */
+(function() {
+  function initCategoryPageMotion() {
+    const path = window.location.pathname.toLowerCase();
+    if (path.endsWith('/') || path.endsWith('index.html')) return;
 
+    const cards = document.querySelectorAll(
+      'a[href$=".pdf" i], [onclick*=".pdf" i], [data-pdf], div[style*="grid-template-columns"] > div, div[style*="grid-template-columns"] > a'
+    );
+
+    cards.forEach((card, index) => {
+      card.classList.add('cat-card-motion');
+      card.style.setProperty('--stagger', `${0.32 + index * 0.11}s`);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCategoryPageMotion);
+  } else {
+    initCategoryPageMotion();
+  }
+  setTimeout(initCategoryPageMotion, 350);
+})();
 

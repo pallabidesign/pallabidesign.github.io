@@ -127,7 +127,7 @@ function initScrollReveals() {
         entry.target.classList.remove('is-visible');
       }
     });
-  }, { threshold: 0.14, rootMargin: '-40px 0px -40px 0px' });
+}, { threshold: 0.05, rootMargin: '20px 0px 20px 0px' });
 
 
   targets.forEach((el) => observer.observe(el));

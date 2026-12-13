@@ -381,15 +381,16 @@ body:not(:has(#top)) [style*="border-left"]:nth-child(2) { animation-delay: 0.46
 body:not(:has(#top)) [style*="border-left"]:nth-child(3) { animation-delay: 0.54s; }
 body:not(:has(#top)) [style*="border-left"]:nth-child(4) { animation-delay: 0.62s; }
 
-body:not(:has(#top)) div:has(> h2):not(:has([data-slot])) {
+body:not(:has(#top)) div:has(> h3):not(:has([data-slot])) {
   opacity: 0;
   animation: topicHeroFade 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-body:not(:has(#top)) div:has(> h2):not(:has([data-slot])):first-of-type {
+body:not(:has(#top)) div:has(> h3):not(:has([data-slot])):first-of-type {
   animation-delay: 0.7s;
 }
 
-body:not(:has(#top)) div:has(> h2):not(:has([data-slot])):last-of-type {
+body:not(:has(#top)) div:has(> h3):not(:has([data-slot])):last-of-type {
   animation-delay: 0.8s;
 }
+

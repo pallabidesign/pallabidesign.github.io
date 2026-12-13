@@ -327,7 +327,7 @@ if (document.readyState === 'loading') {
     return origOpen.apply(this, arguments);
   };
 })();
-/* -------- All Topic Pages: Initial Cascade Entrance + Two-Way Scroll Fade-In / Fade-Out -------- */
+/* -------- All Topic Pages: Smooth Scroll Fade-In / Fade-Out for THE WORK & Project Cards -------- */
 (function() {
   if (window.__topicScrollFadeReady) return;
   window.__topicScrollFadeReady = true;
@@ -335,58 +335,44 @@ if (document.readyState === 'loading') {
   function initTopicPageScrollFade() {
     if (document.getElementById('top')) return;
 
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        } else {
+          entry.target.classList.remove('is-visible');
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
     const targets = new Set();
 
-    // 1. Metadata items (ROLE, TOOLS, YEAR, CLIENT)
-    document.querySelectorAll('[style*="border-left"]').forEach((el) => {
-      if (!el.closest('[style*="linear-gradient"]') && !el.closest('[style*="background:#0E0E0E"]')) {
-        targets.add(el);
+    // 1. THE WORK heading bar
+    document.querySelectorAll('h2').forEach((heading) => {
+      if (heading.textContent.trim().toUpperCase().includes('WORK')) {
+        const block = heading.parentElement;
+        targets.add(block && block.children.length <= 3 ? block : heading);
       }
     });
 
-    // 2. THE BRIEF, THE PROCESS, THE WORK & section headings
-    document.querySelectorAll('h2, h3').forEach((heading) => {
-      if (heading.closest('[style*="linear-gradient"]') || heading.closest('[style*="box-shadow"]')) return;
-      const block = heading.parentElement;
-      if (block && block.children.length <= 3) {
-        targets.add(block);
-      } else {
-        targets.add(heading);
-      }
-    });
-
-    // 3. Every project card (both filled and placeholder slots)
+    // 2. Every project card (both filled and placeholder slots)
     document.querySelectorAll('[data-slot]').forEach((slot) => {
       const card = slot.closest('[style*="box-shadow"]') || slot.parentElement;
       if (card) targets.add(card);
     });
 
-    // 4. Bottom BACK TO PORTFOLIO button
+    // 3. Bottom BACK TO PORTFOLIO button
     document.querySelectorAll('a[href="index.html#work"]').forEach((btn) => {
       if (!btn.closest('[style*="linear-gradient"]')) {
         targets.add(btn);
       }
     });
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-        } else {
-          entry.target.style.transitionDelay = '0ms';
-          entry.target.classList.remove('is-visible');
-        }
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
-
     Array.from(targets).forEach((el, idx) => {
       if (!el.classList.contains('reveal-up')) {
         el.classList.add('reveal-up');
-        // Stagger initial above-the-fold items sequentially after the hero (380ms onward)
-        el.style.transitionDelay = `${360 + Math.min(idx, 8) * 95}ms`;
-        requestAnimationFrame(() => {
-          observer.observe(el);
-        });
+        el.style.transitionDelay = `${(idx % 3) * 90}ms`;
+        observer.observe(el);
       }
     });
   }
@@ -396,7 +382,7 @@ if (document.readyState === 'loading') {
   } else {
     initTopicPageScrollFade();
   }
-  setTimeout(initTopicPageScrollFade, 350);
-  setTimeout(initTopicPageScrollFade, 950);
+  setTimeout(initTopicPageScrollFade, 300);
+  setTimeout(initTopicPageScrollFade, 900);
 })();
 

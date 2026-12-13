@@ -136,6 +136,16 @@
         }
       }
     }, true);
+        const origOpen = window.open;
+    window.open = function(url, target, features) {
+      if (typeof url === 'string' && url.toLowerCase().includes('.pdf')) {
+        const cleanName = decodeURIComponent(url.split('/').pop().replace(/\.pdf$/i, '').replace(/_/g, ' '));
+        openViewOnlyPdf(url, cleanName);
+        return null;
+      }
+      return origOpen.apply(this, arguments);
+    };
+
   })();
 </script>
 

@@ -347,15 +347,3 @@ div[style*="linear-gradient(180deg,#36579A"] > p {
   opacity: 1;
   transform: translateY(0);
 }
-.cat-card-spring {
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
-}
-
-.cat-card-spring:hover {
-  transform: translate(-6px, -6px) !important;
-  box-shadow: 10px 10px 0 var(--accent, #D4147F) !important;
-}
-
-
-
-

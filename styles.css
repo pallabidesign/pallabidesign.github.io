@@ -310,3 +310,15 @@ div[style*="linear-gradient"] > span {
   padding-bottom: 0px !important;
   scroll-margin-top: 0px;
 }
+/* Restore crisp 2-column grid on #work so landing page cards never stretch full-width */
+#work > div:has(.jump-btn) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 36px !important;
+}
+
+@media (max-width: 900px) {
+  #work > div:has(.jump-btn) {
+    grid-template-columns: 1fr !important;
+  }
+}

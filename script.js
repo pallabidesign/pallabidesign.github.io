@@ -189,8 +189,7 @@ if (document.readyState === 'loading') {
 } else {
   initActiveNav();
 }
-/* -------- View-Only PDF Lightbox & Poppins "View" Badge -------- */
-/* -------- View-Only PDF Lightbox & Poppins "View" Badge -------- */
+/* -------- Protected View-Only PDF Lightbox & Poppins "View" Badge -------- */
 function initViewOnlyPdfs() {
   const updateBadges = () => {
     document.querySelectorAll('span, div, a, button').forEach((el) => {
@@ -205,21 +204,24 @@ function initViewOnlyPdfs() {
   };
 
   updateBadges();
-  setTimeout(updateBadges, 400);
-  setTimeout(updateBadges, 1200);
+  setTimeout(updateBadges, 300);
+  setTimeout(updateBadges, 1000);
 
-  const pdfLinks = document.querySelectorAll('a[href$=".pdf" i]');
-  if (!pdfLinks.length) return;
+  // Strip target="_blank" and download from all PDF links so Chrome never opens its native PDF viewer
+  document.querySelectorAll('a[href$=".pdf" i]').forEach((link) => {
+    link.removeAttribute('target');
+    link.removeAttribute('download');
+  });
 
   let modal = document.getElementById('pdf-view-only-modal');
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'pdf-view-only-modal';
-    modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,5,5,0.94);display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:72px 20px 48px;font-family:"Poppins",sans-serif;';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,5,5,0.96);display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:76px 20px 48px;font-family:"Poppins",sans-serif;';
     modal.innerHTML = `
       <div style="position:fixed;top:0;left:0;right:0;height:60px;background:#0E0E0E;border-bottom:1px solid #2A2A2A;display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:100000;">
-        <span id="pdf-modal-title" style="color:#EFEBE4;font-weight:600;font-size:15px;">Project Preview (View Only)</span>
-        <button id="pdf-modal-close" style="background:#D4147F;color:#FFF;border:none;padding:8px 18px;font-family:'Poppins',sans-serif;font-weight:600;font-size:13px;cursor:pointer;">✕ Close</button>
+        <span id="pdf-modal-title" style="color:#EFEBE4;font-weight:600;font-size:15px;">Project Preview</span>
+        <button id="pdf-modal-close" style="background:#D4147F;color:#FFF;border:none;padding:8px 20px;font-family:'Poppins',sans-serif;font-weight:600;font-size:13px;cursor:pointer;">✕ Close</button>
       </div>
       <div id="pdf-modal-pages" style="display:flex;flex-direction:column;gap:20px;width:100%;max-width:920px;align-items:center;"></div>
     `;
@@ -240,50 +242,55 @@ function initViewOnlyPdfs() {
     });
   }
 
-  const getPdfLib = () => new Promise((resolve) => {
+  const getPdfLib = () => new Promise((resolve, reject) => {
     if (window.pdfjsLib) return resolve(window.pdfjsLib);
+const cdnHost = 'cdnjs.cloudflare' + '.com';
+const cdnBase = 'https://' + cdnHost + '/ajax/libs/pdf.js/3.11.174';
     const s = document.createElement('script');
-    s.src = 'https://cloudflare.com';
+    s.src = cdnBase + '/pdf.min.js';
     s.onload = () => {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = cdnBase + '/pdf.worker.min.js';
       resolve(window.pdfjsLib);
     };
+    s.onerror = reject;
     document.head.appendChild(s);
   });
 
-  pdfLinks.forEach((link) => {
-    link.removeAttribute('download');
-    link.addEventListener('contextmenu', (e) => e.preventDefault());
-    link.addEventListener('click', async (e) => {
-      e.preventDefault();
-      const pdfUrl = link.getAttribute('href');
-      const titleEl = link.querySelector('h3');
-      document.getElementById('pdf-modal-title').textContent = titleEl ? titleEl.textContent : 'Project Preview';
-      const pagesContainer = document.getElementById('pdf-modal-pages');
-      pagesContainer.innerHTML = '<p style="color:#CFCBD6;font-size:15px;margin-top:40px;">Loading pages...</p>';
-      modal.style.display = 'flex';
-      document.body.style.overflow = 'hidden';
+  // Global capture-phase click interceptor blocks any PDF link from opening a new tab
+  document.addEventListener('click', async (e) => {
+    const link = e.target.closest('a[href$=".pdf" i]');
+    if (!link) return;
 
-      try {
-        const pdfjs = await getPdfLib();
-        const pdf = await pdfjs.getDocument(pdfUrl).promise;
-        pagesContainer.innerHTML = '';
+    e.preventDefault();
+    e.stopPropagation();
 
-        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-          const page = await pdf.getPage(pageNum);
-          const viewport = page.getViewport({ scale: 1.6 });
-          const canvas = document.createElement('canvas');
-          canvas.width = viewport.width;
-          canvas.height = viewport.height;
-          canvas.style.cssText = 'width:100%;height:auto;display:block;box-shadow:0 8px 30px rgba(0,0,0,0.6);pointer-events:none;user-select:none;';
-          await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-          pagesContainer.appendChild(canvas);
-        }
-      } catch (err) {
-        pagesContainer.innerHTML = `<iframe src="${pdfUrl}#toolbar=0&navpanes=0&scrollbar=1" style="width:100%;height:82vh;border:none;background:#111;"></iframe>`;
+    const pdfUrl = link.getAttribute('href');
+    const titleEl = link.querySelector('h3');
+    document.getElementById('pdf-modal-title').textContent = titleEl ? titleEl.textContent : 'Project Preview';
+    const pagesContainer = document.getElementById('pdf-modal-pages');
+    pagesContainer.innerHTML = '<p style="color:#CFCBD6;font-size:15px;margin-top:40px;">Loading pages...</p>';
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+
+    try {
+      const pdfjs = await getPdfLib();
+      const pdf = await pdfjs.getDocument(pdfUrl).promise;
+      pagesContainer.innerHTML = '';
+
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const viewport = page.getViewport({ scale: 1.6 });
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        canvas.style.cssText = 'width:100%;height:auto;display:block;box-shadow:0 8px 30px rgba(0,0,0,0.6);pointer-events:none;user-select:none;-webkit-user-select:none;';
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        pagesContainer.appendChild(canvas);
       }
-    });
-  });
+    } catch (err) {
+      pagesContainer.innerHTML = '<p style="color:#FF6B6B;font-size:14px;margin-top:40px;">Unable to load preview.</p>';
+    }
+  }, true);
 }
 
 if (document.readyState === 'loading') {
@@ -291,4 +298,5 @@ if (document.readyState === 'loading') {
 } else {
   initViewOnlyPdfs();
 }
+
 

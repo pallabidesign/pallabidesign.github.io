@@ -109,15 +109,18 @@ function fillSlots(){
 function initScrollReveals() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const targets = document.querySelectorAll('#work > div, #work .jump-btn, #about > div, #contact > div');
+    const targets = document.querySelectorAll('#work > div, #work .jump-btn, #about > div > *, #about a, #contact > div > div');
   if (!targets.length) return;
 
   targets.forEach((el, idx) => {
     el.classList.add('reveal-up');
     if (el.classList.contains('jump-btn')) {
-      el.style.transitionDelay = ((idx % 3) * 90) + 'ms';
+      el.style.transitionDelay = ((idx % 3) * 75) + 'ms';
+    } else if (el.closest('#about')) {
+      el.style.transitionDelay = ((idx % 6) * 80) + 'ms';
     }
   });
+
 
     const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {

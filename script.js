@@ -327,8 +327,7 @@ if (document.readyState === 'loading') {
     return origOpen.apply(this, arguments);
   };
 })();
-/* -------- All Topic Pages: Consistent Two-Way Scroll Fade-In & Fade-Out -------- */
-/* -------- All Topic Pages: Consistent Two-Way Scroll Fade-In & Fade-Out -------- */
+/* -------- All Topic Pages: Exact Landing-Page Two-Way Scroll Reveal (.reveal-up) -------- */
 (function() {
   if (window.__topicScrollFadeReady) return;
   window.__topicScrollFadeReady = true;
@@ -339,26 +338,30 @@ if (document.readyState === 'loading') {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          entry.target.classList.add('in-view');
+          entry.target.classList.add('is-visible');
         } else {
-          entry.target.classList.remove('in-view');
+          entry.target.classList.remove('is-visible');
         }
       });
-    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
 
     const targets = new Set();
 
-    // 1. ROLE / TOOLS / YEAR / CLIENT columns & THE BRIEF / THE PROCESS columns
-    document.querySelectorAll('[style*="repeat(4"] > div, [style*="repeat(2"] > div').forEach((el) => {
+    // 1. Metadata items (ROLE, TOOLS, YEAR, CLIENT — each has a pink border-left)
+    document.querySelectorAll('[style*="border-left"]').forEach((el) => {
       if (!el.closest('[style*="linear-gradient"]') && !el.closest('[style*="background:#0E0E0E"]')) {
         targets.add(el);
       }
     });
 
-    // 2. All section headings (e.g., THE WORK)
-    document.querySelectorAll('h2').forEach((h2) => {
-      if (!h2.closest('[style*="linear-gradient"]')) {
-        targets.add(h2.parentElement && h2.parentElement.children.length <= 2 ? h2.parentElement : h2);
+    // 2. THE BRIEF, THE PROCESS, THE WORK & any other section headings/blocks
+    document.querySelectorAll('h2, h3').forEach((heading) => {
+      if (heading.closest('[style*="linear-gradient"]') || heading.closest('[style*="box-shadow"]')) return;
+      const block = heading.parentElement;
+      if (block && block.children.length <= 3) {
+        targets.add(block);
+      } else {
+        targets.add(heading);
       }
     });
 
@@ -376,9 +379,9 @@ if (document.readyState === 'loading') {
     });
 
     Array.from(targets).forEach((el, idx) => {
-      if (!el.classList.contains('topic-scroll-fade')) {
-        el.classList.add('topic-scroll-fade');
-        el.style.transitionDelay = `${(idx % 4) * 80}ms`;
+      if (!el.classList.contains('reveal-up')) {
+        el.classList.add('reveal-up');
+        el.style.transitionDelay = `${(idx % 4) * 85}ms`;
         observer.observe(el);
       }
     });

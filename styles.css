@@ -237,12 +237,13 @@ a[href="index.html#contact"]::after {
   content: "";
   position: absolute;
   left: 50%;
-  bottom: 0px;
-  width: 52px;
-height: 7px;
-border-radius: 4px;
-background: #FF1E8A;
-box-shadow: 0 0 12px rgba(255, 30, 138, 0.75);
+    bottom: -14px;
+  width: 64px;
+  height: 9px;
+  border-radius: 5px;
+  background: #FF1493;
+  box-shadow: 0 0 16px #FF1493, 0 0 6px #FF69B4;
+
 
   transform: translateX(-50%) scaleX(0);
   transform-origin: center;

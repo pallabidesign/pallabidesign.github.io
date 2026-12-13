@@ -332,66 +332,74 @@ if (document.readyState === 'loading') {
     return origOpen.apply(this, arguments);
   };
 })();
-/* -------- Category Page Full Staggered Entrance, Scroll Reveal & Spring Motion -------- */
+/* -------- Category Pages: Two-Way Scroll Fade-In / Fade-Out Across Every Section -------- */
 (function() {
-  function initCategoryPageMotion() {
-    const path = window.location.pathname.toLowerCase();
-    if (path.endsWith('/') || path.endsWith('index.html')) return;
+  if (window.__catScrollSystemReady) return;
+  window.__catScrollSystemReady = true;
 
-    // 1. Animate ROLE/TOOLS/YEAR/CLIENT columns, THE BRIEF, THE PROCESS, headings & ribbons
-    const textBlocks = document.querySelectorAll(
-      'div[style*="border-top"] > div, div[style*="flex"] > div, h2, h3'
+  function initCategorySectionsReveal() {
+    if (document.getElementById('top')) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        } else {
+          entry.target.classList.remove('is-visible');
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -35px 0px' });
+
+    const bodyChildren = Array.from(document.body.children).filter(
+      (el) => !['SCRIPT', 'STYLE'].includes(el.tagName) && el.id !== 'pdf-view-only-modal' && !el.classList.contains('tw')
     );
+    const rootContainer = bodyChildren.length === 1 ? bodyChildren[0] : document.body;
 
-    let staggerCount = 0;
-    textBlocks.forEach((el) => {
-      if (
-        el.closest('[style*="background:#0E0E0E"]') ||
-        el.closest('#pdf-view-only-modal') ||
-        el.closest('div[style*="linear-gradient(180deg,#36579A"]')
-      ) return;
-
-      // Only animate leaf columns/blocks (avoid double-animating huge parent wrappers)
-      if (el.querySelectorAll('div').length > 2) return;
-
-      if (!el.classList.contains('cat-card-motion')) {
-        el.classList.add('cat-card-motion');
-        el.style.setProperty('--stagger', `${0.32 + Math.min(staggerCount, 8) * 0.08}s`);
-        staggerCount++;
-      }
+    const sections = Array.from(rootContainer.children).filter((el) => {
+      if (['SCRIPT', 'STYLE', 'FOOTER'].includes(el.tagName)) return false;
+      const style = el.getAttribute('style') || '';
+      if (style.includes('background:#0E0E0E') || style.includes('linear-gradient')) return false;
+      return true;
     });
 
-    // 2. Animate every project card (including dynamically rendered PDF/media cards)
-    const allCards = document.querySelectorAll(
-      'a[href$=".pdf" i], [onclick*=".pdf" i], [data-pdf], div[style*="grid"] > div, div[style*="grid"] > a, div[style*="flex-wrap: wrap"] > div[style*="border"], div[style*="flex-wrap:wrap"] > div[style*="border"]'
-    );
+    sections.forEach((section) => {
+      const flexRow = section.querySelector('div[style*="display:flex"], div[style*="display: flex"]');
+      const gridRow = section.querySelector('div[style*="grid"]');
 
-      allCards.forEach((card, index) => {
-      if (card.closest('[style*="background:#0E0E0E"]') || card.closest('#pdf-view-only-modal')) return;
-
-      if (!card.classList.contains('cat-scroll-reveal')) {
-        card.classList.add('cat-scroll-reveal', 'cat-card-spring', 'is-in-view');
-        card.removeAttribute('onmouseover');
-        card.removeAttribute('onmouseout');
-        card.addEventListener('mouseenter', () => {
-          card.style.transform = 'translate(-6px, -6px)';
-          card.style.boxShadow = '10px 10px 0 #D4147F';
+      if (gridRow && gridRow.children.length > 0) {
+        const heading = section.querySelector('h2');
+        if (heading && !heading.classList.contains('cat-reveal')) {
+          heading.classList.add('cat-reveal');
+          observer.observe(heading);
+        }
+        Array.from(gridRow.children).forEach((card, idx) => {
+          if (!card.classList.contains('cat-reveal')) {
+            card.classList.add('cat-reveal');
+            card.style.transitionDelay = `${(idx % 3) * 95}ms`;
+            observer.observe(card);
+          }
         });
-        card.addEventListener('mouseleave', () => {
-          card.style.transform = 'translate(0, 0)';
-          card.style.boxShadow = '';
+      } else if (flexRow && flexRow.children.length > 1) {
+        Array.from(flexRow.children).forEach((col, idx) => {
+          if (!col.classList.contains('cat-reveal')) {
+            col.classList.add('cat-reveal');
+            col.style.transitionDelay = `${idx * 90}ms`;
+            observer.observe(col);
+          }
         });
+      } else if (!section.classList.contains('cat-reveal')) {
+        section.classList.add('cat-reveal');
+        observer.observe(section);
       }
     });
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initCategoryPageMotion);
+    document.addEventListener('DOMContentLoaded', initCategorySectionsReveal);
   } else {
-    initCategoryPageMotion();
+    initCategorySectionsReveal();
   }
-  setTimeout(initCategoryPageMotion, 250);
-  setTimeout(initCategoryPageMotion, 800);
-  setTimeout(initCategoryPageMotion, 1500);
+  setTimeout(initCategorySectionsReveal, 300);
+  setTimeout(initCategorySectionsReveal, 900);
 })();
 

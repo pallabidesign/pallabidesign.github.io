@@ -189,3 +189,101 @@ if (document.readyState === 'loading') {
 } else {
   initActiveNav();
 }
+/* -------- View-Only PDF Lightbox & Poppins "View" Badge -------- */
+function initViewOnlyPdfs() {
+  // 1. Replace "VIEW PDF →" badge text with "View" in Poppins font
+  document.querySelectorAll('span, div, a, button').forEach((el) => {
+    if (el.children.length === 0 && el.textContent.trim().toUpperCase().includes('VIEW PDF')) {
+      el.textContent = 'View';
+      el.style.fontFamily = "'Poppins', sans-serif";
+      el.style.fontWeight = '600';
+      el.style.letterSpacing = '0.02em';
+      el.style.textTransform = 'none';
+    }
+  });
+
+  // 2. Intercept all PDF card links to open in a protected View-Only Modal (no download/print toolbar)
+  const pdfLinks = document.querySelectorAll('a[href$=".pdf" i]');
+  if (!pdfLinks.length) return;
+
+  // Create View-Only Lightbox Modal once
+  let modal = document.getElementById('pdf-view-only-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'pdf-view-only-modal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,5,5,0.94);display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:72px 20px 48px;font-family:"Poppins",sans-serif;';
+    modal.innerHTML = `
+      <div style="position:fixed;top:0;left:0;right:0;height:60px;background:#0E0E0E;border-bottom:1px solid #2A2A2A;display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:100000;">
+        <span id="pdf-modal-title" style="color:#EFEBE4;font-weight:600;font-size:15px;">Project Preview (View Only)</span>
+        <button id="pdf-modal-close" style="background:#D4147F;color:#FFF;border:none;padding:8px 18px;font-family:'Poppins',sans-serif;font-weight:600;font-size:13px;cursor:pointer;">✕ Close</button>
+      </div>
+      <div id="pdf-modal-pages" style="display:flex;flex-direction:column;gap:20px;width:100%;max-width:920px;align-items:center;"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modal.addEventListener('contextmenu', (e) => e.preventDefault());
+    document.getElementById('pdf-modal-close').addEventListener('click', () => {
+      modal.style.display = 'none';
+      document.getElementById('pdf-modal-pages').innerHTML = '';
+      document.body.style.overflow = '';
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.style.display === 'flex') {
+        modal.style.display = 'none';
+        document.getElementById('pdf-modal-pages').innerHTML = '';
+        document.body.style.overflow = '';
+      }
+    });
+  }
+
+  const loadPdfJs = () => new Promise((resolve) => {
+    if (window.pdfjsLib) return resolve(window.pdfjsLib);
+    const s = document.createElement('script');
+    s.src = 'https://cloudflare.com';
+    s.onload = () => {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+      resolve(window.pdfjsLib);
+    };
+    document.head.appendChild(s);
+  });
+
+  pdfLinks.forEach((link) => {
+    link.removeAttribute('download');
+    link.addEventListener('contextmenu', (e) => e.preventDefault());
+    link.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const pdfUrl = link.getAttribute('href');
+      const titleEl = link.querySelector('h3');
+      document.getElementById('pdf-modal-title').textContent = titleEl ? titleEl.textContent : 'Project Preview';
+      const pagesContainer = document.getElementById('pdf-modal-pages');
+      pagesContainer.innerHTML = '<p style="color:#CFCBD6;font-size:15px;margin-top:40px;">Loading pages...</p>';
+      modal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+
+      try {
+        const pdfjs = await loadPdfJs();
+        const pdf = await pdfjs.getDocument(pdfUrl).promise;
+        pagesContainer.innerHTML = '';
+
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+          const page = await pdf.getPage(pageNum);
+          const viewport = page.getViewport({ scale: 1.6 });
+          const canvas = document.createElement('canvas');
+          canvas.width = viewport.width;
+          canvas.height = viewport.height;
+          canvas.style.cssText = 'width:100%;height:auto;display:block;box-shadow:0 8px 30px rgba(0,0,0,0.6);pointer-events:none;user-select:none;';
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+          pagesContainer.appendChild(canvas);
+        }
+      } catch (err) {
+        pagesContainer.innerHTML = `<iframe src="${pdfUrl}#toolbar=0&navpanes=0&scrollbar=1" style="width:100%;height:82vh;border:none;background:#111;"></iframe>`;
+      }
+    });
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initViewOnlyPdfs);
+} else {
+  initViewOnlyPdfs();
+}

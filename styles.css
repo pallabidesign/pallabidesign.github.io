@@ -313,13 +313,13 @@ a[href="index.html#work"][style*="Permanent Marker"] {
   text-transform: uppercase !important;
   text-decoration: none !important;
   box-shadow: none !important;
-  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  transition: color 0.2s ease !important;
 }
 
 a[href="index.html#work"][style*="Permanent Marker"]:hover {
-  transform: translate(-4px, -4px) !important;
-  box-shadow: 9px 9px 0 var(--accent, #D4147F) !important;
-  color: #FFFFFF !important;
+  transform: none !important;
+  box-shadow: none !important;
+  color: #F2E100 !important;
   opacity: 1 !important;
 }
 

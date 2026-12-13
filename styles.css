@@ -310,6 +310,43 @@ div[style*="linear-gradient"] > span {
   padding-bottom: 0px !important;
   scroll-margin-top: 0px;
 }
+/* Category Pages: Staggered Entrance & Tactile Spring Hover Across All Topic Pages */
+@keyframes catFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+div[style*="linear-gradient(180deg,#36579A"] > a[href="index.html#work"] {
+  opacity: 0;
+  animation: catFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+}
+
+div[style*="linear-gradient(180deg,#36579A"] > h1 {
+  opacity: 0;
+  animation: catFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+}
+
+div[style*="linear-gradient(180deg,#36579A"] > p {
+  opacity: 0;
+  animation: catFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+}
+
+.cat-card-motion {
+  opacity: 0;
+  animation: catFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0.35s) forwards;
+  transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+.cat-card-motion:hover {
+  transform: translate(-6px, -6px) !important;
+  box-shadow: 10px 10px 0 var(--accent, #D4147F) !important;
+}
 
 
 

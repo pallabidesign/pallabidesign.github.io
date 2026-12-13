@@ -257,13 +257,10 @@ a[href="index.html#contact"]:hover {
   color: #F2E100;
 }
 
-a[href="index.html"]:not(:has(img)):hover::after,
-a[href="index.html#work"]:hover::after,
-a[href="index.html#about"]:hover::after,
-a[href="index.html#contact"]:hover::after,
 a.nav-active::after {
   transform: translateX(-50%) scaleX(1) !important;
 }
+
 
 a.nav-active {
   color: #FFFFFF !important;

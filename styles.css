@@ -266,4 +266,8 @@ a.nav-active::after {
 a.nav-active {
   color: #FFFFFF !important;
 }
+/* Land ABOUT scroll right at THE ARTIST with the bottom pink ribbon in view */
+#about {
+  scroll-margin-top: -120px;
+}
 

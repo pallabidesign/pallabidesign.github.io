@@ -105,3 +105,34 @@ function fillSlots(){
     }
   });
 }
+/* -------- Smooth Scroll Reveal for Cards & Sections -------- */
+function initScrollReveals() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const targets = document.querySelectorAll('#work > div, #work .jump-btn, #about > div, #contact > div');
+  if (!targets.length) return;
+
+  targets.forEach((el, idx) => {
+    el.classList.add('reveal-up');
+    if (el.classList.contains('jump-btn')) {
+      el.style.transitionDelay = ((idx % 3) * 90) + 'ms';
+    }
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  targets.forEach((el) => observer.observe(el));
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initScrollReveals);
+} else {
+  initScrollReveals();
+}

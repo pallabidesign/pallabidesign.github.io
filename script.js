@@ -141,3 +141,51 @@ if (document.readyState === 'loading') {
 } else {
   initScrollReveals();
 }
+/* -------- Active Navbar Pink Dash Across All Pages -------- */
+function initActiveNav() {
+  const navLinks = Array.from(document.querySelectorAll('div[style*="background:#0E0E0E"] a[href*="index.html"]'));
+  if (!navLinks.length) return;
+
+  const setActive = (key) => {
+    navLinks.forEach((link) => {
+      const href = link.getAttribute('href') || '';
+      const isMatch =
+        (key === 'home' && href === 'index.html') ||
+        (key !== 'home' && href.endsWith('#' + key));
+      link.classList.toggle('nav-active', isMatch);
+    });
+  };
+
+  const path = window.location.pathname.toLowerCase();
+  const isCategoryPage = !path.endsWith('/') && !path.endsWith('index.html');
+
+  if (isCategoryPage) {
+    setActive('work');
+    return;
+  }
+
+  const sections = ['contact', 'about', 'work']
+    .map((id) => ({ id, el: document.getElementById(id) }))
+    .filter((item) => item.el);
+
+  const updateOnScroll = () => {
+    const scrollMarker = window.scrollY + window.innerHeight * 0.35;
+    let current = 'home';
+    for (const sec of sections) {
+      if (scrollMarker >= sec.el.offsetTop) {
+        current = sec.id;
+        break;
+      }
+    }
+    setActive(current);
+  };
+
+  window.addEventListener('scroll', updateOnScroll, { passive: true });
+  updateOnScroll();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initActiveNav);
+} else {
+  initActiveNav();
+}

@@ -327,3 +327,62 @@ if (document.readyState === 'loading') {
     return origOpen.apply(this, arguments);
   };
 })();
+/* -------- All Topic Pages: Consistent Two-Way Scroll Fade-In & Fade-Out -------- */
+(function() {
+  if (window.__topicScrollFadeReady) return;
+  window.__topicScrollFadeReady = true;
+
+  function initTopicPageScrollFade() {
+    // Only run on category/topic pages (skip index.html)
+    if (document.getElementById('top')) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+        } else {
+          entry.target.classList.remove('in-view');
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+
+    const bodyKids = Array.from(document.body.children).filter(
+      (el) => !['SCRIPT', 'STYLE', 'FOOTER'].includes(el.tagName) && el.id !== 'pdf-view-only-modal' && !el.classList.contains('tw')
+    );
+    const container = bodyKids.length === 1 ? bodyKids[0] : document.body;
+
+    Array.from(container.children).forEach((sec) => {
+      if (['SCRIPT', 'STYLE', 'FOOTER'].includes(sec.tagName)) return;
+      const style = sec.getAttribute('style') || '';
+      if (style.includes('background:#0E0E0E') || style.includes('linear-gradient')) return;
+
+      // Animate multi-column rows (ROLE/TOOLS/YEAR, BRIEF/PROCESS) & project grids item-by-item
+      const multiCol = sec.querySelector('div[style*="grid"], div[style*="display:flex"], div[style*="display: flex"]');
+      if (multiCol && multiCol.children.length > 1) {
+        const heading = sec.querySelector('h2');
+        if (heading && !heading.classList.contains('topic-scroll-fade')) {
+          heading.classList.add('topic-scroll-fade');
+          observer.observe(heading);
+        }
+        Array.from(multiCol.children).forEach((item, idx) => {
+          if (!item.classList.contains('topic-scroll-fade')) {
+            item.classList.add('topic-scroll-fade');
+            item.style.transitionDelay = `${(idx % 4) * 85}ms`;
+            observer.observe(item);
+          }
+        });
+      } else if (!sec.classList.contains('topic-scroll-fade')) {
+        sec.classList.add('topic-scroll-fade');
+        observer.observe(sec);
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTopicPageScrollFade);
+  } else {
+    initTopicPageScrollFade();
+  }
+  setTimeout(initTopicPageScrollFade, 300);
+  setTimeout(initTopicPageScrollFade, 900);
+})();

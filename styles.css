@@ -322,6 +322,9 @@ a[href="index.html#work"][style*="Permanent Marker"]:hover {
   color: #F2E100 !important;
   opacity: 1 !important;
 }
+a[href="index.html#work"][style*="Permanent Marker"]::before {
+  content: "← ";
+}
 
 /* Hide the category ribbon across all category pages for a cleaner header */
 div[style*="linear-gradient"] > span {

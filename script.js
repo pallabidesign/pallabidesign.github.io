@@ -1,5 +1,5 @@
 /* Portfolio: Tweaks panel + automatic PDF Page 1 covers + multi-format project slots */
-const SHOW_TWEEKS = true;
+const SHOW_TWEEKS = false;
 
 const ACCENTS = [['Pink','#D4147F'],['Purple','#7C3AED'],['Orange','#E8590C'],['Green','#0E9F6E']];
 function setAccent(v){

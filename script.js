@@ -1,7 +1,6 @@
-/* Mona portfolio: Tweaks panel + project file slots. No libraries needed. */
-const SHOW_TWEAKS = true; // set to false to hide the colour panel from visitors
+/* Portfolio: Tweaks panel + automatic PDF Page 1 covers + multi-format project slots */
+const SHOW_TWEEKS = true;
 
-/* ---------- Tweaks: accent colour ---------- */
 const ACCENTS = [['Pink','#D4147F'],['Purple','#7C3AED'],['Orange','#E8590C'],['Green','#0E9F6E']];
 function setAccent(v){
   document.documentElement.style.setProperty('--accent', v);
@@ -21,39 +20,88 @@ function buildTweaks(){
 }
 let saved = '#D4147F';
 try { saved = localStorage.getItem('accent') || saved; } catch (e) {}
-document.addEventListener('DOMContentLoaded', () => { if (SHOW_TWEAKS) buildTweaks(); setAccent(saved); fillSlots(); });
+document.addEventListener('DOMContentLoaded', () => { if (SHOW_TWEEKS) buildTweaks(); setAccent(saved); fillSlots(); });
 
-/* ---------- Project slots ----------
-   In a category page, give a slot a file:  data-src="media/ui-ux/my-project.pdf"
-   Optional: data-poster="media/ui-ux/cover.jpg" (cover image for a PDF or TIFF)
-   Supported: pdf, tif/tiff, mp4, png, jpg/jpeg, gif */
+/* -------- Automatic PDF Page 1 Renderer + All Media Formats -------- */
+const CDN_BASE = ['https:/', 'cdnjs.cloudflare.com', 'ajax', 'libs', 'pdf.js', '3.11.174'].join('/');
+const PDFJS_URL = CDN_BASE + '/pdf.min.js';
+const PDFJS_WORKER = CDN_BASE + '/pdf.worker.min.js';
+
+let pdfLibPromise = null;
+function getPdfJs() {
+  if (pdfLibPromise) return pdfLibPromise;
+  pdfLibPromise = new Promise((resolve, reject) => {
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+      return resolve(window.pdfjsLib);
+    }
+    const s = document.createElement('script');
+    s.src = PDFJS_URL;
+    s.onload = () => {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+      resolve(window.pdfjsLib);
+    };
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+  return pdfLibPromise;
+}
+
+async function renderPdfFirstPage(slot, src, poster) {
+  slot.innerHTML = '';
+  slot.style.position = 'relative';
+  slot.style.overflow = 'hidden';
+  slot.style.cursor = 'pointer';
+  slot.style.borderStyle = 'solid';
+  slot.style.borderColor = '#2A2A2A';
+
+  const mediaEl = poster ? document.createElement('img') : document.createElement('canvas');
+  if (poster) {
+    mediaEl.src = poster;
+    mediaEl.alt = 'Project preview';
+  }
+  mediaEl.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease;';
+  slot.appendChild(mediaEl);
+
+  const btn = document.createElement('span');
+  btn.textContent = 'VIEW PDF →';
+  btn.style.cssText = 'position:absolute;bottom:14px;right:14px;background:var(--accent,#D4147F);color:#fff;font-weight:700;font-size:13px;padding:8px 16px;letter-spacing:.04em;box-shadow:3px 3px 0 #111;pointer-events:none;z-index:2;';
+  slot.appendChild(btn);
+
+  slot.addEventListener('mouseenter', () => { mediaEl.style.transform = 'scale(1.03)'; });
+  slot.addEventListener('mouseleave', () => { mediaEl.style.transform = 'scale(1)'; });
+  slot.addEventListener('click', () => { window.open(src, '_blank', 'noopener'); });
+
+  if (!poster) {
+    try {
+      const pdfjsLib = await getPdfJs();
+      const pdf = await pdfjsLib.getDocument(src).promise;
+      const page = await pdf.getPage(1);
+      const viewport = page.getViewport({ scale: 1.5 });
+      mediaEl.width = viewport.width;
+      mediaEl.height = viewport.height;
+      await page.render({ canvasContext: mediaEl.getContext('2d'), viewport }).promise;
+    } catch (err) {
+      console.error('Could not render PDF cover:', err);
+    }
+  }
+}
+
 function fillSlots(){
   document.querySelectorAll('[data-slot]').forEach(slot => {
     const src = (slot.dataset.src || '').trim();
+    const poster = (slot.dataset.poster || '').trim();
     if (!src) return;
     const ext = src.split('?')[0].split('.').pop().toLowerCase();
-    const poster = (slot.dataset.poster || '').trim();
-    const label = ext.toUpperCase();
-    let html = '';
-    if (['png','jpg','jpeg','gif'].includes(ext)) html = '<img class="m" src="'+src+'" alt="'+(slot.dataset.alt || '')+'" loading="lazy">';
-    else if (ext === 'mp4') html = '<video class="m" src="'+src+'"'+(poster ? ' poster="'+poster+'"' : '')+' controls playsinline preload="metadata"></video>';
-    else if (ext === 'pdf') html = (poster ? '<img class="m" src="'+poster+'" alt="" style="object-fit:cover;opacity:.55">' : '') +
-      '<div class="cover"><a class="mbtn" href="'+src+'" target="_blank" rel="noopener">VIEW PDF →</a></div>';
-    else if (ext === 'tif' || ext === 'tiff') html = '<canvas class="m" data-tif="'+src+'"></canvas><div class="cover" style="display:none"><a class="mbtn" href="'+src+'" download>DOWNLOAD TIFF ↓</a></div>';
-    else return;
-    slot.classList.add('filled');
-    slot.innerHTML = '<span class="badge">'+label+'</span>' + html;
-    const c = slot.querySelector('canvas[data-tif]');
-    if (c) drawTiff(c, slot);
+
+    if (ext === 'pdf') {
+      renderPdfFirstPage(slot, src, poster);
+    } else if (ext === 'mp4') {
+      slot.innerHTML = '<video src="'+src+'" controls playsinline muted loop style="width:100%;height:100%;object-fit:cover;display:block;"></video>';
+      slot.style.borderStyle = 'solid';
+    } else if (['png','jpg','jpeg','gif','webp'].includes(ext)) {
+      slot.innerHTML = '<img src="'+src+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">';
+      slot.style.borderStyle = 'solid';
+    }
   });
-}
-function drawTiff(canvas, slot){
-  const fail = () => { canvas.remove(); slot.querySelector('.cover').style.display = 'flex'; };
-  fetch(canvas.dataset.tif).then(r => r.arrayBuffer()).then(buf => {
-    if (typeof UTIF === 'undefined') return fail();
-    const ifds = UTIF.decode(buf); UTIF.decodeImage(buf, ifds[0]);
-    const g = ifds[0]; canvas.width = g.width; canvas.height = g.height;
-    const ctx = canvas.getContext('2d'), d = ctx.createImageData(g.width, g.height);
-    d.data.set(UTIF.toRGBA8(g)); ctx.putImageData(d, 0, 0);
-  }).catch(fail);
 }

@@ -343,11 +343,21 @@ if (document.readyState === 'loading') {
       'a[href$=".pdf" i], [onclick*=".pdf" i], [data-pdf], div[style*="grid"] > div, div[style*="grid"] > a, div[style*="flex-wrap: wrap"] > div[style*="border"], div[style*="flex-wrap:wrap"] > div[style*="border"]'
     );
 
-    allCards.forEach((card, index) => {
+      allCards.forEach((card, index) => {
       if (card.closest('[style*="background:#0E0E0E"]') || card.closest('#pdf-view-only-modal')) return;
-      if (!card.classList.contains('cat-card-motion')) {
-        card.classList.add('cat-card-motion');
-        card.style.setProperty('--stagger', `${0.55 + (index % 6) * 0.11}s`);
+
+      if (!card.classList.contains('cat-scroll-reveal')) {
+        card.classList.add('cat-scroll-reveal', 'cat-card-spring', 'is-in-view');
+        card.removeAttribute('onmouseover');
+        card.removeAttribute('onmouseout');
+        card.addEventListener('mouseenter', () => {
+          card.style.transform = 'translate(-6px, -6px)';
+          card.style.boxShadow = '10px 10px 0 #D4147F';
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'translate(0, 0)';
+          card.style.boxShadow = '';
+        });
       }
     });
   }

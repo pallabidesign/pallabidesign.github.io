@@ -276,8 +276,8 @@ a.nav-active {
   scroll-margin-top: -55px;
 }
 /* Make Top BACK TO PORTFOLIO Match Bottom Box Button Across All Category Pages */
-/* Unify Top & Bottom BACK TO PORTFOLIO Buttons Across All Topic Pages */
-body:not(:has(#top)) a[href="index.html#work"] {
+/* Style ONLY the top BACK TO PORTFOLIO button in the hero header (leaving navbar & bottom button untouched) */
+div[style*="linear-gradient"] > a[href="index.html#work"] {
   display: inline-block !important;
   background: #050505 !important;
   color: #FFFFFF !important;
@@ -293,13 +293,12 @@ body:not(:has(#top)) a[href="index.html#work"] {
   transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
 
-body:not(:has(#top)) a[href="index.html#work"]:hover {
+div[style*="linear-gradient"] > a[href="index.html#work"]:hover {
   transform: translate(-4px, -4px) !important;
   box-shadow: 9px 9px 0 var(--accent, #D4147F) !important;
   color: #FFFFFF !important;
   opacity: 1 !important;
 }
-
 /* Hide the category ribbon across all category pages for a cleaner header */
 div[style*="linear-gradient"] > span {
   display: none !important;

@@ -109,7 +109,7 @@ img{max-width:100%}
 
 #top > img[alt=""] {
   opacity: 0;
-  animation: starFadeIn 1.1s ease-out 0.15s forwards, starSpinSlow 500s linear 0.15s infinite;
+  animation: starFadeIn 1.1s ease-out 0.15s forwards, starSpinSlow 700s linear 0.15s infinite;
 }
 
 #top > div > span:first-child {

@@ -306,9 +306,11 @@ div[style*="linear-gradient"] > span {
 }
 /* Add generous top space between the pink ribbon and LET'S CONNECT */
 #contact {
-  padding-top: 160px !important;
+  padding-top: 125px !important;
+  padding-bottom: 0px !important;
   scroll-margin-top: 0px;
 }
+
 
 
 

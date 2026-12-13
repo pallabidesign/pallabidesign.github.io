@@ -69,4 +69,68 @@ img{max-width:100%}
   transform: translate(4px, 4px);
   box-shadow: 2px 2px 0 var(--shadow-col, #12B8D8) !important;
 }
+/* Professional Landing Page Entrance & Scroll Reveals */
+@keyframes heroRise {
+  0% {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes badgePop {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) rotate(-6deg) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(-2deg) scale(1);
+  }
+}
+@keyframes starFloat {
+  0%, 100% {
+    transform: rotate(-175deg) translateY(0px);
+  }
+  50% {
+    transform: rotate(-172deg) translateY(-14px);
+  }
+}
+
+#top > img[alt=""] {
+  animation: starFloat 7s ease-in-out infinite;
+}
+#top > div > span:first-child {
+  opacity: 0;
+  animation: badgePop 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+}
+#top > div > img[alt="Pallabi"] {
+  opacity: 0;
+  animation: heroRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+}
+#top > div > div:nth-of-type(1) {
+  opacity: 0;
+  animation: heroRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+}
+#top > div > p {
+  opacity: 0;
+  animation: heroRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
+}
+#top > div > div:last-child {
+  opacity: 0;
+  animation: heroRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards;
+}
+
+/* Smooth Scroll Reveal Classes */
+.reveal-up {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-up.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
 

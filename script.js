@@ -315,15 +315,26 @@ if (document.readyState === 'loading') {
     const path = window.location.pathname.toLowerCase();
     if (path.endsWith('/') || path.endsWith('index.html')) return;
 
-    // 1. Animate the ROLE / TOOLS / YEAR metadata bar, section headings, and bottom BACK button
-    const metaAndHeaders = document.querySelectorAll(
-      'div[style*="border-top"] > div, h2, section > div, div[style*="padding"] > h2'
+    // 1. Animate ROLE/TOOLS/YEAR/CLIENT columns, THE BRIEF, THE PROCESS, headings & ribbons
+    const textBlocks = document.querySelectorAll(
+      'div[style*="border-top"] > div, div[style*="flex"] > div, h2, h3'
     );
-    metaAndHeaders.forEach((el, idx) => {
-      if (el.closest('[style*="background:#0E0E0E"]') || el.closest('#pdf-view-only-modal')) return;
+
+    let staggerCount = 0;
+    textBlocks.forEach((el) => {
+      if (
+        el.closest('[style*="background:#0E0E0E"]') ||
+        el.closest('#pdf-view-only-modal') ||
+        el.closest('div[style*="linear-gradient(180deg,#36579A"]')
+      ) return;
+
+      // Only animate leaf columns/blocks (avoid double-animating huge parent wrappers)
+      if (el.querySelectorAll('div').length > 2) return;
+
       if (!el.classList.contains('cat-card-motion')) {
         el.classList.add('cat-card-motion');
-        el.style.setProperty('--stagger', `${0.34 + Math.min(idx, 5) * 0.09}s`);
+        el.style.setProperty('--stagger', `${0.32 + Math.min(staggerCount, 8) * 0.08}s`);
+        staggerCount++;
       }
     });
 
@@ -336,7 +347,7 @@ if (document.readyState === 'loading') {
       if (card.closest('[style*="background:#0E0E0E"]') || card.closest('#pdf-view-only-modal')) return;
       if (!card.classList.contains('cat-card-motion')) {
         card.classList.add('cat-card-motion');
-        card.style.setProperty('--stagger', `${0.45 + (index % 6) * 0.11}s`);
+        card.style.setProperty('--stagger', `${0.55 + (index % 6) * 0.11}s`);
       }
     });
   }
@@ -350,3 +361,4 @@ if (document.readyState === 'loading') {
   setTimeout(initCategoryPageMotion, 800);
   setTimeout(initCategoryPageMotion, 1500);
 })();
+

@@ -155,6 +155,20 @@ img{max-width:100%}
 html {
   scroll-behavior: smooth;
 }
+/* Active Page / Section Pink Dash Under Navbar Word */
+div[style*="background:#0E0E0E"] a[href*="index.html"].nav-active {
+  color: #FFFFFF !important;
+}
+
+div[style*="background:#0E0E0E"] a[href*="index.html"].nav-active::after {
+  left: 50%;
+  right: auto;
+  width: 18px;
+  height: 3px;
+  background: var(--accent, #D4147F);
+  transform: translateX(-50%) scaleX(1) !important;
+  transform-origin: center;
+}
 
 .reveal-up {
   opacity: 0;

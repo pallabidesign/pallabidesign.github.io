@@ -442,4 +442,20 @@ body:not(:has(#top)) div:has(> h3):not(:has([data-slot])):first-of-type {
 body:not(:has(#top)) div:has(> h3):not(:has([data-slot])):last-of-type {
   animation-delay: 0.8s;
 }
+/* Safely align landing page footer spacing & left margin without affecting modals */
+body:has(#top) > div:not([id]):not([class]),
+body:has(#top) footer {
+  padding: 28px 120px !important;
+  margin: 0 !important;
+  border-top: 1px solid #1E1E1E !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+@media (max-width: 900px) {
+  body:has(#top) > div:not([id]):not([class]),
+  body:has(#top) footer {
+    padding: 24px !important;
+  }
+}
 
